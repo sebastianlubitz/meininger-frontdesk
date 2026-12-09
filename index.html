@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MEININGER Front Desk Tool</title>
+<meta name="claude:search" content="A hotel staff web app with three tools: breakfast control (which rooms have breakfast today), breakfast ordering (sell breakfast to a room) and housekeeping (change cleaning status of rooms). Lists 70 rooms over 7 floors with search and floor filters. Clean, mobile-friendly table layout. Uses demo data.">
+<style>
+:root{
+  --navy:#1e2346;--mint:#17e3a2;--sky:#d0edf5;--sand:#f8ebdc;--sand2:#f0d7b9;
+  --bg:#f4fafc;--card:#fff;--ink:#1e2346;--muted:rgba(30,35,70,.62);--line:rgba(30,35,70,.14);
+  --accent:#1e2346;--accent-ink:#fff;--accent-soft:#d0edf5;
+  --ok:#1b6a55;--ok-bg:#c4e6db;--warn:#7a4b10;--warn-bg:#f0d7b9;--bad:#b3200f;--bad-bg:#fdd9d3;
+  --r:15px;--shadow:0 .25rem .25rem rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.4 "Nort","Nort W02","Avenir Next","Nunito Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,select{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:10;background:#fff;color:var(--navy);border-bottom:1px solid var(--line)}
+.top-in{max-width:980px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:22px}
+.top-in .logo{height:54px;width:auto;display:block;flex:none}
+.top-in .r{margin-left:auto;text-align:right;flex:none}
+.top-in h1{font-size:16px;margin:0;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.top-in .date{color:var(--muted);font-size:13px}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;min-width:0}
+nav.tabs button{border:0;background:var(--sky);padding:9px 16px;cursor:pointer;color:var(--navy);font-weight:500;border-radius:999px;text-transform:uppercase;font-size:13px;letter-spacing:.03em;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--mint);color:var(--navy);font-weight:700}
+main{max-width:980px;margin:0 auto;padding:14px}
+.demo{background:var(--sand);color:var(--warn);border-radius:var(--r);padding:8px 12px;font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.tools input[type=search],.tools input[type=text],.tools input[type=number]{flex:1 1 180px;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.tools select{padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{border:0;background:var(--sky);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:12px;font-weight:500;color:var(--navy);text-transform:uppercase;letter-spacing:.03em}
+.chip[aria-pressed=true]{background:var(--navy);color:#fff}
+.stats{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.stat{flex:1 1 140px;padding:10px 14px}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{color:var(--muted);font-size:12px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--bg);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--line);height:48px;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.room{font-weight:700;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.yes,.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.no,.pill.dirty{background:var(--bad-bg);color:var(--bad)}
+.pill.anc{background:var(--warn-bg);color:var(--warn)}
+.pill.none{background:transparent;color:var(--muted);font-weight:500}
+.btn{border:1px solid var(--mint);background:var(--mint);color:var(--navy);border-radius:999px;padding:10px 20px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;border-color:var(--navy);color:var(--navy);font-weight:500}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.ico{width:24px;height:24px;vertical-align:middle}
+.ico.in{color:#28856c}.ico.out{color:#fd2f1c}.ico.cl{color:var(--navy)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:12px;color:var(--muted);font-size:13px;align-items:center}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.bulk{position:sticky;bottom:10px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:var(--card);border:2px solid var(--mint);border-radius:var(--r);box-shadow:0 6px 24px rgba(30,35,70,.2)}
+input[type=checkbox]{width:20px;height:20px;accent-color:#28856c}
+.res{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.res button{padding:10px 16px;border:0;background:var(--sky);border-radius:var(--r);cursor:pointer;font-weight:700}
+.res button .small{display:block;font-weight:400;color:var(--muted)}
+.order{padding:18px}
+.order h2{margin:0 0 2px;font-size:22px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.kv div span{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.kv div b{font-size:17px}
+.days{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 18px}
+.day{padding:6px 10px;border-radius:12px;border:1px solid var(--line);font-size:13px;text-align:center;min-width:64px}
+.day.on{background:var(--ok-bg);color:var(--ok);border-color:transparent;font-weight:700}
+.day.today{outline:2px solid var(--navy)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:999px;font-weight:600;z-index:50;max-width:90vw}
+footer{max-width:980px;margin:8px auto 40px;padding:0 14px;color:var(--muted);font-size:12px}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12px;padding:0}
+@media (max-width:760px){.top-in .r{display:none}.top-in{gap:12px}.top-in .logo{height:44px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <img class="logo" alt="MEININGER Hotels" src="data:image/png;base64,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">
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="control" aria-selected="true">Breakfast Control</button>
+    <button role="tab" data-tab="order" aria-selected="false">Breakfast Ordering</button>
+    <button role="tab" data-tab="hk" aria-selected="false">Housekeeping</button>
+  </nav>
+  <div class="r"><h1>Front Desk</h1><span class="date" id="today"></span></div>
+</div></header>
+<main>
+  <div class="demo">Demo data – 70 sample rooms. Changes are only saved in this browser.</div>
+  <section id="v-control"></section>
+  <section id="v-order" hidden></section>
+  <section id="v-hk" hidden></section>
+</main>
+<footer><button id="reset">Reset demo data</button></footer>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+(function(){
+const CATS=['Single Room','Single Room','Twin Room','Twin Room','Twin Room','Twin Room','Quad Room','Quad Room','Quad Room','Six-Bedded Room'];
+const PAX=[[1,1],[1,1],[1,2],[1,2],[1,2],[1,2],[2,4],[2,4],[2,4],[3,6]];
+const FIRST=['Anna','Luca','Mia','Jonas','Sofia','Marco','Emma','Noah','Elena','Paul','Clara','Tom','Nina','Felix','Laura','Ivan','Sara','Max','Julia','Omar'];
+const LAST=['Müller','Rossi','Novak','Schmidt','Garcia','Weber','Jansen','Kowalski','Dubois','Fischer','Silva','Andersson','Meyer','Costa','Horvat','Wagner','Lopez','Becker','Nowak','Hoffmann'];
+const HK={D:'Dirty',A:'Arrival not clean',O:'Room OK'};
+const KEY='frontdesk.v1';
+
+function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function addDays(s,n){const d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return iso(d)}
+function fmt(s){return new Date(s+'T12:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short'})}
+function range(a,b){const r=[];for(let d=a;d<=b;d=addDays(d,1))r.push(d);return r}
+const TODAY=iso(new Date());
+document.getElementById('today').textContent=new Date(TODAY+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function gen(){
+  const r=rng(42),ri=(a,b)=>a+Math.floor(r()*(b-a+1)),rooms=[];
+  for(let f=1;f<=7;f++)for(let n=1;n<=10;n++){
+    const c=n-1,room={no:f*100+n,floor:f,cat:CATS[c],hk:'O',stay:null};
+    if(r()<.68){
+      const arr=addDays(TODAY,-ri(0,3));let dep=addDays(TODAY,ri(0,4));
+      if(dep<=arr)dep=addDays(arr,1);
+      const state=(dep===TODAY&&r()<.6)?'out':'in';
+      const days=range(addDays(arr,1),dep),p=r();
+      const bf=p<.55?days:p<.7?days.filter(d=>d>=TODAY):[];
+      room.stay={name:FIRST[ri(0,19)]+' '+LAST[ri(0,19)],pax:ri(PAX[c][0],PAX[c][1]),arr,dep,state,bf};
+      room.hk=state==='out'?'D':(r()<.5?'O':'D');
+    }else room.hk=r()<.6?'A':'O';
+    rooms.push(room);
+  }
+  return rooms;
+}
+let rooms;
+function load(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.date===TODAY&&Array.isArray(s.rooms)&&s.rooms.length===70){rooms=s.rooms;return}}catch(e){}
+  rooms=gen();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({date:TODAY,rooms}))}catch(e){}}
+load();
+
+const state={
+  control:{q:'',floor:0,bf:'all'},
+  order:{q:'',sel:null},
+  hk:{q:'',floor:0,st:'all',sel:new Set()}
+};
+const byNo=n=>rooms.find(r=>r.no===n);
+const bfToday=r=>!!(r.stay&&r.stay.bf.includes(TODAY));
+function match(r,q,floor){return (!q||String(r.no).includes(q))&&(!floor||r.floor===floor)}
+function floorChips(cur,key){
+  let h='<div class="chips">';
+  [0,1,2,3,4,5,6,7].forEach(f=>{h+=`<button class="chip" data-floor="${f}" data-view="${key}" aria-pressed="${cur===f}">${f?'Floor '+f:'All floors'}</button>`});
+  return h+'</div>';
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2600)}
+
+/* ---------- 1. Breakfast Control ---------- */
+function renderControl(){
+  const s=state.control,el=document.getElementById('v-control');
+  const occ=rooms.filter(r=>r.stay&&r.stay.state==='in'),withBf=occ.filter(bfToday);
+  const list=rooms.filter(r=>match(r,s.q,s.floor)&&(s.bf==='all'||(s.bf==='yes'?bfToday(r):!bfToday(r)&&r.stay&&r.stay.state==='in')));
+  let rows=list.map(r=>{
+    const st=r.stay;
+    const b=!st?'<span class="pill none">No guest</span>':bfToday(r)?'<span class="pill yes">Yes</span>':'<span class="pill no">No</span>';
+    return `<tr><td class="room">${r.no}</td><td>${st?esc(st.name):''}</td><td>${b}</td><td>${st?st.pax:'<span class="muted">–</span>'}</td><td>${st?fmt(st.arr)+' → '+fmt(st.dep)+(st.state==='out'?' <span class="muted small">checked out</span>':''):'<span class="muted">–</span>'}</td></tr>`;
+  }).join('');
+  el.innerHTML=`
+  <div class="stats">
+    <div class="card stat"><b>${withBf.length}</b><span>Rooms with breakfast today</span></div>
+    <div class="card stat"><b>${withBf.reduce((a,r)=>a+r.stay.pax,0)}</b><span>Guests with breakfast today</span></div>
+    <div class="card stat"><b>${occ.length}</b><span>Occupied rooms</span></div>
+  </div>
+  <div class="tools"><input type="search" inputmode="numeric" placeholder="Search room number…" value="${esc(s.q)}" data-search="control" aria-label="Search room number">
+    <select data-bf aria-label="Breakfast filter"><option value="all"${s.bf==='all'?' selected':''}>Breakfast: all</option><option value="yes"${s.bf==='yes'?' selected':''}>Breakfast: yes</option><option value="no"${s.bf==='no'?' selected':''}>Breakfast: no</option></select></div>
+  ${floorChips(s.floor,'control')}
+  <div class="card tw"><table><thead><tr><th>Room</th><th>Guest</th><th>Breakfast today</th><th>Persons</th><th>Arrival → Departure</th></tr></thead><tbody>${rows||''}</tbody></table>${rows?'':'<div class="empty">No rooms found.</div>'}</div>`;
+  keepFocus(el,'control');
+}
+
+/* ---------- 2. Breakfast Ordering ---------- */
+function eligible(r){
+  if(!r.stay||r.stay.state==='out')return [];
+  const from=r.stay.arr>=TODAY?addDays(r.stay.arr,1):TODAY;
+  return range(from,r.stay.dep);
+}
+function renderOrder(){
+  const s=state.order,el=document.getElementById('v-order');
+  const q=s.q.trim();
+  let matches=q?rooms.filter(r=>String(r.no).includes(q)):[];
+  let sel=s.sel!=null?byNo(s.sel):null;
+  if(!sel&&matches.length===1)sel=matches[0];
+  if(sel)s.sel=sel.no;
+  let res='';
+  if(q&&matches.length>1&&!(sel&&String(sel.no)===q)){
+    res='<div class="res">'+matches.slice(0,12).map(r=>`<button data-pick="${r.no}">${r.no}<span class="small">${r.stay?esc(r.stay.name):'no guest'}</span></button>`).join('')+'</div>';
+  }
+  let card='';
+  if(sel){
+    const st=sel.stay;
+    if(!st){card=`<div class="card order"><h2>Room ${sel.no}</h2><div class="muted">${sel.cat} · no guest in this room.</div></div>`}
+    else{
+      const days=range(addDays(st.arr,1),st.dep),el2=eligible(sel),open=el2.filter(d=>!st.bf.includes(d));
+      const todayOk=el2.includes(TODAY),todayOpen=open.includes(TODAY);
+      card=`<div class="card order"><h2>Room ${sel.no}</h2><div class="muted">${sel.cat} · ${esc(st.name)}</div>
+      <div class="kv"><div><span>Guests</span><b>${st.pax}</b></div><div><span>Arrival</span><b>${fmt(st.arr)}</b></div><div><span>Departure</span><b>${fmt(st.dep)}</b></div><div><span>Breakfast today</span><b>${st.state==='out'?'–':st.bf.includes(TODAY)?'Yes':todayOk?'No':'–'}</b></div></div>
+      <div class="muted small">Breakfast days (green = booked)</div>
+      <div class="days">${days.map(d=>`<div class="day${st.bf.includes(d)?' on':''}${d===TODAY?' today':''}">${d===TODAY?'Today':fmt(d)}${st.bf.includes(d)?' ✓':''}</div>`).join('')||'<span class="muted">–</span>'}</div>
+      ${st.state==='out'?'<div class="muted">Guest has already checked out – nothing to sell.</div>':`<div class="actions">
+        <button class="btn" data-sell="today" ${todayOpen?'':'disabled'}>Sell for today only</button>
+        <button class="btn ghost" data-sell="all" ${open.length?'':'disabled'}>Sell for all upcoming days${open.length?' ('+open.length+')':''}</button>
+        ${st.bf.some(d=>d>=TODAY)?'<button class="btn ghost" data-sell="cancel">Cancel upcoming breakfast</button>':''}</div>`}
+      </div>`;
+    }
+  }else if(q&&!matches.length)card='<div class="card empty">No room found.</div>';
+  else if(!q)card='<div class="card empty">Enter a room number to sell breakfast.</div>';
+  el.innerHTML=`<div class="tools"><input type="search" inputmode="numeric" placeholder="Room number, e.g. 204" value="${esc(s.q)}" data-search="order" aria-label="Room number"></div>${res}${card}`;
+  keepFocus(el,'order');
+}
+
+/* ---------- 3. Housekeeping ---------- */
+const ICON={
+  in:'<svg class="ico in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><title>In house – dirty</title><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  out:'<svg class="ico out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>Checked out – checkout cleaning needed</title><circle cx="12" cy="12" r="10.2"/><path d="M17.5 6.8L6.8 11.2l3.6 1.4 1.4 3.7z"/><path d="M10.4 12.6l7.1-5.8"/></svg>',
+  cl:'<svg class="ico cl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><title>In house – cleaned (stay-over)</title><path d="M8 12V6a1.2 1.2 0 0 1 2.4 0v4.5M10.4 10V4.8a1.2 1.2 0 0 1 2.4 0V10M12.8 10V5.6a1.2 1.2 0 0 1 2.4 0V11M15.2 10.5V8.6a1.2 1.2 0 0 1 2.4 0v4c0 3-2 5.2-5 5.2-2.2 0-3.4-.9-4.4-2.6L5.2 12.6a1.2 1.2 0 0 1 1.9-1.4L8 12.5"/><path d="M3.5 21c1.6-1.4 2.6.5 4.2-.2s2.6 1 4.2.2 2.6.8 4.2 0 2.6.6 4.2-.2"/></svg>'
+};
+const hkClass={D:'dirty',A:'anc',O:'ok'};
+function stateIcon(r){if(!r.stay)return '<span class="muted">–</span>';return r.stay.state==='out'?ICON.out:r.hk==='O'?ICON.cl:ICON.in}
+function renderHK(){
+  const s=state.hk,el=document.getElementById('v-hk');
+  const list=rooms.filter(r=>match(r,s.q,s.floor)&&(s.st==='all'||r.hk===s.st));
+  for(const n of [...s.sel])if(!byNo(n)||byNo(n).hk==='O')s.sel.delete(n);
+  const selectable=list.filter(r=>r.hk!=='O'),allSel=selectable.length&&selectable.every(r=>s.sel.has(r.no));
+  const rows=list.map(r=>`<tr>
+    <td>${r.hk==='O'?'':`<input type="checkbox" data-sel="${r.no}" ${s.sel.has(r.no)?'checked':''} aria-label="Select room ${r.no}">`}</td>
+    <td class="room">${r.no}</td><td>${r.cat}</td><td>${r.floor}</td>
+    <td><span class="pill ${hkClass[r.hk]}">${HK[r.hk]}</span></td>
+    <td>${r.stay?esc(r.stay.name):''}</td><td style="text-align:center">${stateIcon(r)}</td>
+    <td>${r.hk==='O'?'':`<button class="btn sm" data-ok="${r.no}">Room OK</button>`}</td></tr>`).join('');
+  el.innerHTML=`
+  <div class="tools"><input type="search" inputmode="numeric" placeholder="Search room number…" value="${esc(s.q)}" data-search="hk" aria-label="Search room number">
+    <select data-hkst aria-label="Status filter"><option value="all">Status: all</option>${Object.keys(HK).map(k=>`<option value="${k}"${s.st===k?' selected':''}>${HK[k]}</option>`).join('')}</select></div>
+  ${floorChips(s.floor,'hk')}
+  <div class="legend"><span>${ICON.in} In house, dirty</span><span>${ICON.cl} In house, cleaned</span><span>${ICON.out} Checked out</span></div>
+  <div class="card tw"><table><thead><tr><th><input type="checkbox" data-selall ${allSel?'checked':''} ${selectable.length?'':'disabled'} aria-label="Select all visible"></th><th>Room</th><th>Category</th><th>Floor</th><th>Housekeeping</th><th>Guest</th><th style="text-align:center">Room status</th><th></th></tr></thead><tbody>${rows}</tbody></table>${rows?'':'<div class="empty">No rooms found.</div>'}</div>
+  ${s.sel.size?`<div class="bulk"><b>${s.sel.size} room${s.sel.size>1?'s':''} selected</b><div class="actions"><button class="btn ghost sm" data-clear>Clear</button><button class="btn" data-okbulk>Mark as Room OK</button></div></div>`:''}`;
+  keepFocus(el,'hk');
+}
+function setOK(nos){
+  nos.forEach(n=>{const r=byNo(n);if(!r)return;r.hk='O';if(r.stay&&r.stay.state==='out')r.stay=null;});
+  save();
+}
+
+/* ---------- shared ---------- */
+let focusKey=null,caret=0;
+function keepFocus(el){
+  if(focusKey){const i=el.querySelector('[data-search="'+focusKey+'"]');if(i){i.focus();try{i.setSelectionRange(caret,caret)}catch(e){}}focusKey=null}
+}
+const views={control:renderControl,order:renderOrder,hk:renderHK};
+let cur='control';
+function show(t){
+  cur=t;
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+  Object.keys(views).forEach(k=>document.getElementById('v-'+k).hidden=k!==t);
+  views[t]();
+}
+document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(b)show(b.dataset.tab)});
+
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.search)return;
+  const v=t.dataset.search;state[v].q=t.value.replace(/\D/g,'');
+  if(v==='order')state.order.sel=null;
+  focusKey=v;caret=t.selectionStart;views[v]();
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.bf!==undefined){state.control.bf=t.value;renderControl()}
+  else if(t.dataset.hkst!==undefined){state.hk.st=t.value;renderHK()}
+  else if(t.dataset.sel){const n=+t.dataset.sel;t.checked?state.hk.sel.add(n):state.hk.sel.delete(n);renderHK()}
+  else if(t.dataset.selall!==undefined){
+    const s=state.hk;rooms.filter(r=>match(r,s.q,s.floor)&&(s.st==='all'||r.hk===s.st)&&r.hk!=='O').forEach(r=>t.checked?s.sel.add(r.no):s.sel.delete(r.no));renderHK()}
+});
+document.addEventListener('click',e=>{
+  const c=e.target.closest('button');if(!c)return;
+  const d=c.dataset;
+  if(d.floor!==undefined){state[d.view].floor=+d.floor;views[d.view]()}
+  else if(d.pick){state.order.sel=+d.pick;state.order.q=d.pick;renderOrder()}
+  else if(d.sell){
+    const s=state.order,r=byNo(s.sel!=null?s.sel:+s.q);if(!r||!r.stay)return;
+    const st=r.stay,el=eligible(r);
+    if(d.sell==='today'){if(!st.bf.includes(TODAY))st.bf.push(TODAY);toast('Breakfast sold – Room '+r.no+', today, '+st.pax+' guest'+(st.pax>1?'s':''))}
+    else if(d.sell==='all'){const add=el.filter(x=>!st.bf.includes(x));st.bf=st.bf.concat(add).sort();toast('Breakfast sold – Room '+r.no+', '+add.length+' day'+(add.length>1?'s':''))}
+    else{st.bf=st.bf.filter(x=>x<TODAY);toast('Upcoming breakfast cancelled – Room '+r.no)}
+    s.sel=r.no;save();renderOrder();
+  }
+  else if(d.ok){setOK([+d.ok]);state.hk.sel.delete(+d.ok);toast('Room '+d.ok+' set to Room OK');renderHK()}
+  else if(d.okbulk!==undefined){const n=[...state.hk.sel];setOK(n);state.hk.sel.clear();toast(n.length+' room'+(n.length>1?'s':'')+' set to Room OK');renderHK()}
+  else if(d.clear!==undefined){state.hk.sel.clear();renderHK()}
+});
+document.getElementById('reset').addEventListener('click',()=>{rooms=gen();save();state.hk.sel.clear();state.order={q:'',sel:null};show(cur);toast('Demo data reset')});
+show('control');
+})();
+</script>
+</body>
+</html>
