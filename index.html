@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@200;300;400;500;600&display=swap" rel="stylesheet">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MEININGER Front Desk Tool</title>
-<meta name="claude:search" content="A hotel staff web app with four tools: breakfast control, breakfast ordering, housekeeping and dinner ordering (menu, guests, quantities, allergens, order list). Lists 70 rooms over 7 floors with search and floor filters. Clean, mobile-friendly table layout. Uses demo data.">
+<meta name="claude:search" content="A hotel staff web app with four tools: breakfast control, breakfast ordering, housekeeping and dinner calculation (menu, guests, quantities, allergens, order list). Lists 70 rooms over 7 floors with search and floor filters. Clean, mobile-friendly table layout. Uses demo data.">
 <style>
 :root{
   --bg:#0b0d10;--panel:#12151a;--panel2:#181c22;--ink:#e9edf2;--muted:#8a94a3;--line:#242a33;--line2:#323a46;
@@ -31,7 +31,7 @@ header.top{position:sticky;top:0;z-index:10;background:rgba(11,13,16,.88);backdr
 .top-in .date{color:var(--muted);font-size:13px;letter-spacing:.04em;width:100%;text-align:right}
 /* navigation: flat bottom bar on phones, left rail on desktop */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:rgba(14,17,21,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
-nav.tabs button{flex:1;position:relative;border:0;background:none;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
+nav.tabs button{flex:1;text-align:center;line-height:1.2;position:relative;border:0;background:none;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;transition:color .2s}
 nav.tabs button .ic svg{width:24px;height:24px;display:block}
 nav.tabs button:hover{color:var(--ink)}
 nav.tabs button::before{content:"";position:absolute;left:22%;right:22%;top:-1px;height:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
@@ -177,7 +177,7 @@ footer button{background:none;border:0;color:var(--muted);text-decoration:underl
   <button role="tab" data-tab="control" aria-selected="true" aria-label="Breakfast Control"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3v2M12 3v2"/></svg></span>Breakfast</button>
   <button role="tab" data-tab="order" aria-selected="false" aria-label="Breakfast Ordering"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2"/></svg></span>Ordering</button>
   <button role="tab" data-tab="hk" aria-selected="false" aria-label="Housekeeping"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>Housekeeping</button>
-  <button role="tab" data-tab="dinner" aria-selected="false" aria-label="Dinner Ordering"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 1.5-3 4-3 7h3v11"/></svg></span>Dinner</button>
+  <button role="tab" data-tab="dinner" aria-selected="false" aria-label="Dinner Calculation"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c-2 1.5-3 4-3 7h3v11"/></svg></span>Dinner Calculation</button>
 </nav>
 <main>
   <div class="demo">Demo mode · 70 sample rooms · changes stay in this browser</div>
