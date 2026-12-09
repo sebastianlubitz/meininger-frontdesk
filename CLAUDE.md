@@ -26,8 +26,11 @@ List with: room, category, floor, housekeeping status, guest name, room-status i
 - Room-status icon (only rooms with a guest): ✓ check = guest in house, room dirty; hand with cleaning cloth = in house, cleaned (stay-over cleaning); circle with plane = guest checked out (checkout cleaning needed).
 - Setting a checked-out room to Room OK empties the room (guest removed).
 
-## Design (MEININGER CI, taken from meininger-hotels.com)
-Navy `#1e2346` (text), mint `#17e3a2` (buttons/active tab), light blue `#d0edf5` (chips/tabs), sand `#f8ebdc` / `#f0d7b9`, green `#28856c`, red `#fd2f1c`. Pill buttons (999px), cards 15px radius, uppercase tabs/chips. Brand font "Nort" is proprietary and not embedded (system fallback used). Logo: `logo.png` (transparent, red) is embedded as a base64 data URI in the header; a SVG version would be sharper.
+## Function 4 – Dinner Ordering
+Inspired by meininger-menu-demo.netlify.app. Choose one of 5 demo menus, set guests (PAX, steps of 5) and service time. Result view: lines grouped Starter/Main/Dessert/Bread/Drink with quantity per PAX count and allergen chips. Order list view: need vs. (simulated) stock → "order n" or "take out n". Restriction chips highlight lines with selected allergens. "Save service" stores up to 8 services (localStorage key `frontdesk.dinner.v1`), "Print" uses a print stylesheet. Menu/stock data is demo data inside index.html (MENUS, davail()).
+
+## Design (futuristic dark, Tesla-like; inspired by meininger-menu-demo.netlify.app)
+Near-black `#0a0a0c` background with dot grid and red-orange glow (`#ff3b1f` → `#ff7a35`), glassy translucent cards (22px radius), thin light numerals (weight 200), uppercase wide-tracked labels, Inter font (Google Fonts, system fallback). Floating pill nav at the bottom with round icon buttons (4 tabs). Splash screen with glow arc and white logo (once per browser session). White primary buttons. Logo: `logo.png` (red, transparent) embedded as base64 in header and splash (white via CSS filter). Original CI colours (navy/mint) are no longer used.
 
 ## Open points / next steps
 1. Replace demo data with real data (SIHOT PMS interface) – need data source and API/export details.
