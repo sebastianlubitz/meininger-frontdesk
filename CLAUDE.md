@@ -29,8 +29,8 @@ List with: room, category, floor, housekeeping status, guest name, room-status i
 ## Function 4 – Dinner Ordering
 Inspired by meininger-menu-demo.netlify.app. Choose one of 5 demo menus, set guests (PAX, steps of 5) and service time. Result view: lines grouped Starter/Main/Dessert/Bread/Drink with quantity per PAX count and allergen chips. Order list view: need vs. (simulated) stock → "order n" or "take out n". Restriction chips highlight lines with selected allergens. "Save service" stores up to 8 services (localStorage key `frontdesk.dinner.v1`), "Print" uses a print stylesheet. Menu/stock data is demo data inside index.html (MENUS, davail()).
 
-## Design (futuristic dark, Tesla-like; inspired by meininger-menu-demo.netlify.app)
-Near-black `#0a0a0c` background with dot grid and red-orange glow (`#ff3b1f` → `#ff7a35`), glassy translucent cards (22px radius), thin light numerals (weight 200), uppercase wide-tracked labels, Inter font (Google Fonts, system fallback). Floating pill nav at the bottom with round icon buttons (4 tabs). Splash screen with glow arc and white logo (once per browser session). White primary buttons. Logo: `logo.png` (red, transparent) embedded as base64 in header and splash (white via CSS filter). Original CI colours (navy/mint) are no longer used.
+## Design (own dark "cockpit" style, Tesla-inspired but deliberately NOT a copy of meininger-menu-demo.netlify.app)
+Graphite background (#0b0d10 → #10141a), flat panels with hairline borders (10px radius, no glow, no dot grid), electric blue accent (#3e6ae1) with ice-cyan highlights (#5ad1ff), Barlow font (Google Fonts, system fallback), thin large numerals, uppercase wide-tracked labels. Navigation: left icon rail on desktop (>=900px), flat full-width bottom bar on phones, active tab marked by a thin blue line. Square-ish 6px buttons/chips. No splash screen, no emoji; dinner menus are own demo menus numbered 01-05. Logo: logo.png (red, transparent) embedded as base64 in the header.
 
 ## Open points / next steps
 1. Replace demo data with real data (SIHOT PMS interface) – need data source and API/export details.
